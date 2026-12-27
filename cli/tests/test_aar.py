@@ -53,6 +53,22 @@ class AarTests(unittest.TestCase):
         pause.assert_called_once()
         self.assertAlmostEqual(pause.call_args.args[0], 0.85)
 
+    def test_spacing_is_measured_after_response(self):
+        clock = [100.0]
+
+        def response(*args, **kwargs):
+            clock[0] += 0.4
+            return self.response({"results": [self.anime]})
+
+        self.session.request.side_effect = response
+        with patch("anipy_cli.aar.time.monotonic", side_effect=lambda: clock[0]), patch(
+            "anipy_cli.aar.time.sleep"
+        ) as pause:
+            self.client.search("first")
+            self.client.search("second")
+        pause.assert_called_once()
+        self.assertAlmostEqual(pause.call_args.args[0], 1.05)
+
     def test_invalid_queries_do_not_send(self):
         for query in ["", " ", "x" * 2001]:
             with self.assertRaises(AarError):

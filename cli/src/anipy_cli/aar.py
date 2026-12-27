@@ -36,7 +36,6 @@ class AarClient:
         delay = max(0.0, 1.05 - (time.monotonic() - self.last_request_at))
         if delay:
             time.sleep(delay)
-        self.last_request_at = time.monotonic()
         try:
             response = self.session.request(
                 "POST" if body is not None else "GET",
@@ -61,6 +60,8 @@ class AarClient:
             raise AarError("Could not connect to AAR.") from None
         except ValueError:
             raise AarError("AAR returned an invalid response.") from None
+        finally:
+            self.last_request_at = time.monotonic()
         if not isinstance(data, dict):
             raise AarError("AAR returned an invalid response.")
         return data
