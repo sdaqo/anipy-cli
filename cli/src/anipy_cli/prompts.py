@@ -19,18 +19,19 @@ if TYPE_CHECKING:
 
 
 def search_show_prompt(
-    mode: str, skip_season_search: bool = False
+    mode: str, skip_season_search: bool = False, query: Optional[str] = None
 ) -> Optional["Anime"]:
     if not (Config().skip_season_search or skip_season_search):
         anime = season_search_pre_prompt(mode)
         if anime is not None:
             return anime
 
-    query = inquirer.text(  # type: ignore
-        "Search Anime:",
-        long_instruction="To cancel this prompt press ctrl+z",
-        mandatory=False,
-    ).execute()
+    if query is None:
+        query = inquirer.text(  # type: ignore
+            "Search Anime:",
+            long_instruction="To cancel this prompt press ctrl+z",
+            mandatory=False,
+        ).execute()
 
     if not (query and query.strip()):
         return None

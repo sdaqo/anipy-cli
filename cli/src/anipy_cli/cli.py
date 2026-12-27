@@ -82,6 +82,7 @@ def _safe_cli(args: CliArgs):
         args.history: HistoryCli,
         args.mal: MalCli,
         args.anilist: AniListCli,
+        args.discover is not None or args.recommend is not None: DiscoveryCli,
     }
 
     cli_class = clis_dict.get(True, DefaultCli)

@@ -31,6 +31,8 @@ class CliArgs:
     config: bool
     seasonal_search: Optional[str]
     subtitles: bool
+    discover: Optional[str] = None
+    recommend: Optional[list[str]] = None
 
 
 def parse_args(override_args: Optional[list[str]] = None) -> CliArgs:
@@ -121,6 +123,18 @@ def parse_args(override_args: Optional[list[str]] = None) -> CliArgs:
         dest="migrate_hist",
         action="store_true",
         help="Migrate your history to the current provider.",
+    )
+
+    actions_group.add_argument(
+        "--discover",
+        metavar="DESCRIPTION",
+        help="Find anime by story, themes or mood using AAR (requires AAR_API_KEY).",
+    )
+    actions_group.add_argument(
+        "--recommend",
+        nargs="+",
+        metavar="TITLE_OR_ID",
+        help="Find anime similar to 1-5 titles or IDs using AAR (requires AAR_API_KEY).",
     )
 
     options_group.add_argument(
@@ -262,4 +276,10 @@ def parse_args(override_args: Optional[list[str]] = None) -> CliArgs:
         help="Print path to the config file.",
     )
 
-    return CliArgs(**vars(parser.parse_args(args=override_args)))
+    args = parser.parse_args(args=override_args)
+    if args.discover is not None or args.recommend is not None:
+        if args.search is not None or args.seasonal_search is not None:
+            parser.error("--discover/--recommend cannot be combined with --search or --seasonal-search")
+        if args.recommend and len(args.recommend) > 5:
+            parser.error("--recommend accepts at most five titles or IDs")
+    return CliArgs(**vars(args))
