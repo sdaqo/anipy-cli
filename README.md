@@ -30,6 +30,10 @@ Check out [Getting Started - CLI](https://sdaqo.github.io/anipy-cli/getting-star
 Please check out [Getting Started - API](https://sdaqo.github.io/anipy-cli/getting-started-api) for instructions.
 
 
+## Optional semantic discovery
+
+Find anime by plot or get recommendations from titles with the opt-in [AAR discovery modes](docs/getting-started-cli/aar-discovery.md). Requires your own API key; a free tier with daily quotas is available.
+
 ## :heart: Credits! 
 
 #### Heavily inspired by https://github.com/pystardust/ani-cli/
